@@ -1,0 +1,165 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>数据分析 - Study Timer App</title>
+    <link rel="stylesheet" href="/static/css/base.css">
+    <link rel="stylesheet" href="/static/css/effects.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+</head>
+<body>
+    <canvas id="particleBackground"></canvas>
+    <main class="app-shell">
+        <header class="top-bar">
+            <div>
+                <p class="eyebrow">Study Timer App</p>
+                <h1>学习数据分析</h1>
+            </div>
+            <nav class="top-bar__nav">
+                <a href="/" class="nav-link">计时</a>
+                <a href="/pages/statistics.html" class="nav-link nav-link--active">统计</a>
+            </nav>
+            <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch theme">
+                <span class="theme-toggle__icon" id="themeIcon">L</span>
+                <span class="theme-toggle__text" id="themeText">Light</span>
+            </button>
+        </header>
+        <p class="page-subtitle">查看你的专注趋势、模块分布、暂停中断情况和目标完成质量</p>
+
+        <div class="time-pills">
+            <button class="time-pill">今日</button>
+            <button class="time-pill time-pill--active">本周</button>
+            <button class="time-pill">本月</button>
+            <button class="time-pill">全部</button>
+        </div>
+
+        <section class="summary-grid" id="statsSummary">
+            <div class="stat-card">
+                <span class="stat-card__label">今日专注</span>
+                <span class="stat-card__value" id="todayFocus">--</span>
+                <span class="stat-card__sub" id="todayFocusSub"></span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-card__label">今日完成单元</span>
+                <span class="stat-card__value" id="todayCompleted">--</span>
+                <span class="stat-card__sub">计划完成的学习目标</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-card__label">本周专注</span>
+                <span class="stat-card__value" id="weekFocus">--</span>
+                <span class="stat-card__sub">累计本周有效专注</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-card__label">本月专注</span>
+                <span class="stat-card__value" id="monthFocus">--</span>
+                <span class="stat-card__sub">累计本月有效专注</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-card__label">连续学习</span>
+                <span class="stat-card__value" id="streakDays">--</span>
+                <span class="stat-card__sub" id="streakSub"></span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-card__label">单元完成率</span>
+                <span class="stat-card__value" id="completionRate">--</span>
+                <span class="stat-card__sub" id="completionSub"></span>
+            </div>
+        </section>
+
+        <section class="chart-card">
+            <div class="chart-card__header">
+                <h2 class="chart-card__title">近 7 天每日专注趋势</h2>
+                <p class="chart-card__sub">对比最近 7 天的实际专注时长与目标时长</p>
+            </div>
+            <div class="chart-wrap"><canvas id="weeklyChart"></canvas><div id="weeklyChartState" class="state-msg" hidden></div></div>
+        </section>
+
+        <section class="chart-card">
+            <div class="chart-card__header">
+                <h2 class="chart-card__title">本月每日专注趋势</h2>
+                <p class="chart-card__sub">展示本月从 1 日到今天的每日学习情况</p>
+            </div>
+            <div class="chart-wrap"><canvas id="monthlyChart"></canvas><div id="monthlyChartState" class="state-msg" hidden></div></div>
+        </section>
+
+        <section class="module-section">
+            <div class="chart-card">
+                <div class="chart-card__header">
+                    <h2 class="chart-card__title">模块专注分布</h2>
+                    <p class="chart-card__sub">查看不同学习模块的时间投入结构</p>
+                </div>
+                <div class="chart-wrap chart-wrap--donut"><canvas id="moduleChart"></canvas><div id="moduleChartState" class="state-msg" hidden></div></div>
+            </div>
+            <div class="chart-card">
+                <div class="chart-card__header">
+                    <h2 class="chart-card__title">模块排行</h2>
+                    <p class="chart-card__sub">按专注时长降序排列</p>
+                </div>
+                <div id="moduleRanking" class="module-ranking"></div>
+            </div>
+        </section>
+
+        <section class="chart-card">
+            <div class="chart-card__header">
+                <h2 class="chart-card__title">暂停与中断分析</h2>
+                <p class="chart-card__sub">分析学习过程中的暂停频率与中断规律</p>
+            </div>
+            <div class="mini-metrics" id="interruptMetrics">
+                <div class="mini-card">
+                    <span class="mini-card__label">暂停总次数</span>
+                    <span class="mini-card__value" id="pauseTotal">--</span>
+                    <span class="mini-card__desc">所有学习单元的暂停累计</span>
+                </div>
+                <div class="mini-card mini-card--warn">
+                    <span class="mini-card__label">平均暂停时长</span>
+                    <span class="mini-card__value" id="avgPauseSec">--</span>
+                    <span class="mini-card__desc">每次暂停平均持续多久</span>
+                </div>
+                <div class="mini-card mini-card--danger">
+                    <span class="mini-card__label">中断总次数</span>
+                    <span class="mini-card__value" id="intrCount">--</span>
+                    <span class="mini-card__desc">放弃当前学习单元的次数</span>
+                </div>
+                <div class="mini-card mini-card--warn">
+                    <span class="mini-card__label">平均中断前时长</span>
+                    <span class="mini-card__value" id="avgIntrFocus">--</span>
+                    <span class="mini-card__desc">中断发生时平均已专注</span>
+                </div>
+                <div class="mini-card mini-card--danger">
+                    <span class="mini-card__label">平均中断完成率</span>
+                    <span class="mini-card__value" id="avgIntrRatio">--</span>
+                    <span class="mini-card__desc">中断前平均完成目标的百分比</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="chart-card">
+            <div class="chart-card__header">
+                <h2 class="chart-card__title">最近学习记录</h2>
+                <p class="chart-card__sub">最近 10 次学习单元的详细执行情况</p>
+            </div>
+            <div id="recentSessions"></div>
+            <div id="recentMobile" class="mobile-session-list"></div>
+        </section>
+
+        <section class="chart-card">
+            <div class="chart-card__header">
+                <h2 class="chart-card__title">学习纪录总览</h2>
+            </div>
+            <div class="mini-metrics">
+                <div class="mini-card"><span class="mini-card__label">总学习单元</span><span class="mini-card__value" id="totalSessions">--</span></div>
+                <div class="mini-card mini-card--ok"><span class="mini-card__label">已完成</span><span class="mini-card__value" id="completedSessions">--</span></div>
+                <div class="mini-card mini-card--warn"><span class="mini-card__label">已中断</span><span class="mini-card__value" id="interruptedSessions">--</span></div>
+                <div class="mini-card"><span class="mini-card__label">暂停次数</span><span class="mini-card__value" id="totalPauses">--</span></div>
+                <div class="mini-card"><span class="mini-card__label">有效天数</span><span class="mini-card__value" id="effectiveDays">--</span></div>
+            </div>
+        </section>
+    </main>
+
+    <script src="/static/js/theme.js"></script>
+    <script src="/static/js/effects.js"></script>
+    <script src="/static/js/api.js"></script>
+    <script src="/static/js/statistics.js"></script>
+</body>
+</html>

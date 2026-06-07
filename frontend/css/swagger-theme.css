@@ -1,0 +1,128 @@
+.docs-body {
+    min-height: 100vh;
+    background: var(--page-bg);
+}
+
+.docs-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 16px 24px;
+    border-bottom: 1px solid var(--border);
+    background: var(--panel-bg);
+}
+
+.docs-title {
+    margin: 0;
+    color: var(--text);
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.docs-title a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.docs-title a:hover {
+    color: var(--accent);
+}
+
+.docs-body #swagger-ui {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 18px 16px 40px;
+}
+
+.docs-body .swagger-ui,
+.docs-body .swagger-ui .info .title,
+.docs-body .swagger-ui .info p,
+.docs-body .swagger-ui .info li,
+.docs-body .swagger-ui .info table,
+.docs-body .swagger-ui .opblock-tag,
+.docs-body .swagger-ui .parameter__name,
+.docs-body .swagger-ui .parameter__type,
+.docs-body .swagger-ui .response-col_status,
+.docs-body .swagger-ui .response-col_description,
+.docs-body .swagger-ui table thead tr td,
+.docs-body .swagger-ui table thead tr th,
+.docs-body .swagger-ui .tab li,
+.docs-body .swagger-ui .model-title,
+.docs-body .swagger-ui .model {
+    color: var(--text);
+}
+
+.docs-body .swagger-ui .info .title small {
+    background: var(--accent);
+}
+
+.docs-body .swagger-ui .opblock-tag {
+    border-bottom-color: var(--border);
+}
+
+.docs-body .swagger-ui .opblock,
+.docs-body .swagger-ui .scheme-container,
+.docs-body .swagger-ui .model-box,
+.docs-body .swagger-ui section.models {
+    border-color: var(--border);
+    background: var(--panel-bg);
+    box-shadow: none;
+}
+
+.docs-body .swagger-ui .opblock .opblock-summary,
+.docs-body .swagger-ui .opblock-section-header,
+.docs-body .swagger-ui .responses-inner,
+.docs-body .swagger-ui .opblock-body pre,
+.docs-body .swagger-ui textarea,
+.docs-body .swagger-ui input[type="text"],
+.docs-body .swagger-ui select {
+    background: var(--panel-bg);
+    color: var(--text);
+}
+
+.docs-body .swagger-ui textarea,
+.docs-body .swagger-ui input[type="text"],
+.docs-body .swagger-ui select {
+    border-color: var(--border);
+}
+
+.docs-body .swagger-ui .btn {
+    border-color: var(--border);
+    color: var(--text);
+}
+
+.docs-body .swagger-ui .btn.execute {
+    border-color: var(--accent);
+    background-color: var(--accent);
+    color: #ffffff;
+}
+
+.docs-body .swagger-ui .highlight-code,
+.docs-body .swagger-ui .microlight {
+    background: #10131a;
+    color: #edf1f7;
+}
+
+:root[data-theme="dark"] .docs-body .swagger-ui .opblock.opblock-get,
+:root[data-theme="dark"] .docs-body .swagger-ui .opblock.opblock-post,
+:root[data-theme="dark"] .docs-body .swagger-ui .opblock.opblock-put,
+:root[data-theme="dark"] .docs-body .swagger-ui .opblock.opblock-delete {
+    background: #202635;
+}
+
+:root[data-theme="dark"] .docs-body .swagger-ui .opblock .opblock-summary-method {
+    color: #ffffff;
+}
+
+:root[data-theme="dark"] .docs-body .swagger-ui svg {
+    fill: var(--text);
+}
+
+@media (max-width: 640px) {
+    .docs-header {
+        align-items: stretch;
+        flex-direction: column;
+        padding: 14px 16px;
+    }
+}

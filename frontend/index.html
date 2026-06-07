@@ -1,0 +1,140 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Study Timer App</title>
+    <link rel="stylesheet" href="/static/css/base.css">
+    <link rel="stylesheet" href="/static/css/effects.css">
+</head>
+<body>
+    <canvas id="particleBackground"></canvas>
+    <canvas id="confettiCanvas"></canvas>
+    <main class="app-shell">
+        <header class="top-bar">
+            <div>
+                <p class="eyebrow">Study Timer App</p>
+                <h1>开始学习</h1>
+            </div>
+            <nav class="top-bar__nav">
+                <a href="/" class="nav-link nav-link--active">计时</a>
+                <a href="/pages/statistics.html" class="nav-link">统计</a>
+            </nav>
+            <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch theme">
+                <span class="theme-toggle__icon" id="themeIcon">L</span>
+                <span class="theme-toggle__text" id="themeText">Light</span>
+            </button>
+        </header>
+        <p class="page-subtitle">选择一个学习模块，开启一个定长学习单元。暂停不会计入专注时长，中断会保存当前进度用于后续分析。</p>
+
+        <!-- ── Setup Panel ──────────────────────────────────────────── -->
+        <section id="setupPanel" class="setup-card">
+            <h2 class="setup-card__title">学习单元设置</h2>
+            <p class="setup-card__sub">选择模块并设置本轮目标时长</p>
+
+            <div class="field">
+                <label class="field__label" for="moduleSelect">学习模块</label>
+                <select id="moduleSelect" class="field__select"></select>
+            </div>
+
+            <div id="newModuleGroup" class="field" hidden>
+                <label class="field__label" for="newModuleInput">新科目名称</label>
+                <input id="newModuleInput" class="field__input" type="text" maxlength="100" placeholder="请输入新的学习模块名称，例如"数学刷题"">
+                <p style="font-size:11px;color:var(--muted);margin:4px 0 0">新模块创建后会自动保存，并用于后续学习记录统计。</p>
+            </div>
+
+            <div class="field">
+                <label class="field__label" for="taskNameInput">任务名称（可选）</label>
+                <input id="taskNameInput" class="field__input" type="text" maxlength="200" placeholder="例如：修改第三章、完成英语阅读、调试统计接口">
+                <p style="font-size:11px;color:var(--muted);margin:4px 0 0">任务名称可选，用于后续回看学习记录。</p>
+            </div>
+
+            <div class="field">
+                <label class="field__label" for="targetDurationInput">目标时长（分钟）</label>
+                <input id="targetDurationInput" class="field__input field__input--narrow" type="number" min="1" max="1440" value="60">
+                <p style="font-size:11px;color:var(--muted);margin:4px 0 0">本轮完成条件为有效专注时长达到目标，不包含暂停时间。</p>
+            </div>
+
+            <div class="duration-shortcuts">
+                <span style="font-size:12px;color:var(--muted);margin-right:4px">快捷设置：</span>
+                <button class="shortcut-btn" type="button" data-dur="25">25min</button>
+                <button class="shortcut-btn" type="button" data-dur="45">45min</button>
+                <button class="shortcut-btn shortcut-btn--active" type="button" data-dur="60">60min</button>
+                <button class="shortcut-btn" type="button" data-dur="90">90min</button>
+                <button class="shortcut-btn" type="button" data-dur="120">120min</button>
+            </div>
+
+            <button id="btnStart" class="btn btn--primary btn--block">开始学习</button>
+            <div id="setupError" class="error-banner" hidden></div>
+        </section>
+
+        <!-- ── Timer Panel ──────────────────────────────────────────── -->
+        <section id="timerPanel" class="timer-card" hidden>
+            <!-- Ring -->
+            <div class="timer-ring">
+                <svg class="timer-ring__svg" viewBox="0 0 220 220">
+                    <circle class="timer-ring__bg" cx="110" cy="110" r="98"/>
+                    <circle class="timer-ring__progress" id="timerProgress" cx="110" cy="110" r="98"/>
+                </svg>
+                <div class="timer-ring__center">
+                    <span class="timer-ring__time" id="timerDisplay">60:00</span>
+                    <span class="timer-ring__status-label" id="statusLabel">运行中</span>
+                </div>
+            </div>
+
+            <!-- Session info grid -->
+            <div class="session-grid">
+                <div class="session-item">
+                    <span class="session-item__label">模块</span>
+                    <span class="session-item__value" id="sessionModule">--</span>
+                </div>
+                <div class="session-item">
+                    <span class="session-item__label">任务</span>
+                    <span class="session-item__value" id="sessionTask">--</span>
+                </div>
+                <div class="session-item">
+                    <span class="session-item__label">目标时长</span>
+                    <span class="session-item__value" id="sessionTarget">--</span>
+                </div>
+                <div class="session-item">
+                    <span class="session-item__label">已专注</span>
+                    <span class="session-item__value" id="sessionFocus">--</span>
+                </div>
+                <div class="session-item">
+                    <span class="session-item__label">暂停次数</span>
+                    <span class="session-item__value" id="sessionPauseCount">0 次</span>
+                </div>
+                <div class="session-item">
+                    <span class="session-item__label">开始时间</span>
+                    <span class="session-item__value" id="sessionStartTime">--</span>
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="timer-actions">
+                <button id="btnPause" class="btn btn--amber">暂停</button>
+                <button id="btnResume" class="btn btn--primary" hidden>继续</button>
+                <button id="btnComplete" class="btn btn--success" disabled>完成</button>
+                <button id="btnInterrupt" class="btn btn--danger">中断</button>
+            </div>
+
+            <!-- Completed banner -->
+            <div id="completedBanner" class="completed-banner" hidden>本轮学习已完成，很棒！</div>
+
+            <div id="timerError" class="error-banner" hidden></div>
+        </section>
+
+        <!-- ── Help card ────────────────────────────────────────────── -->
+        <div class="help-card">
+            <p><strong>暂停：</strong>临时有事时使用，暂停期间不会计入有效专注时长，回来后可以继续本轮学习。</p>
+            <p><strong>中断：</strong>不想继续本轮时使用，系统会保存中断前已专注时长，并计入数据分析。</p>
+            <p><strong>完成：</strong>只有有效专注时长达到目标后才能完成本轮学习。</p>
+        </div>
+    </main>
+
+    <script src="/static/js/theme.js"></script>
+    <script src="/static/js/effects.js"></script>
+    <script src="/static/js/api.js"></script>
+    <script src="/static/js/timer.js"></script>
+</body>
+</html>

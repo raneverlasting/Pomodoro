@@ -1,0 +1,176 @@
+﻿/* ================================================================
+   Study Timer App — Effects Layer (霓虹玻璃拟态 + 粒子 + 完成庆祝)
+   Zero external dependencies. All effects degrade gracefully.
+   ================================================================ */
+/* ── Root layer fix: body must be transparent for effects to show ── */
+html { background: var(--bg); }
+body { background: transparent; }
+.app-shell { position: relative; z-index:  2; background: transparent; }
+
+
+/* ── Particle background ─────────────────────────────────────── */
+#particleBackground {
+  position: fixed;
+  inset: 0;
+  z-index:  1;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 800ms ease;
+}
+#particleBackground.loaded { opacity: 1; }
+
+/* ── Confetti canvas ─────────────────────────────────────────── */
+#confettiCanvas {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+}
+
+/* ── Glass morphism overlay ──────────────────────────────────── */
+[data-theme="dark"] .stat-card,
+[data-theme="dark"] .chart-card,
+[data-theme="dark"] .setup-card,
+[data-theme="dark"] .timer-card,
+[data-theme="dark"] .mini-card,
+[data-theme="dark"] .help-card {
+  background: rgba(17, 24, 39, 0.72);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+/* Light theme – subtle glass */
+.stat-card,
+.chart-card,
+.setup-card,
+.timer-card,
+.mini-card,
+.help-card {
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+/* ── Neon gradient orbs on body ──────────────────────────────── */
+[data-theme="dark"] body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 600px 400px at 20% 20%, rgba(79, 70, 229, 0.08), transparent),
+    radial-gradient(ellipse 500px 350px at 80% 70%, rgba(5, 150, 105, 0.06), transparent),
+    radial-gradient(ellipse 400px 300px at 50% 50%, rgba(129, 140, 248, 0.05), transparent);
+  animation: orbDrift 28s ease-in-out infinite;
+}
+
+@keyframes orbDrift {
+  0%, 100% { transform: translate(0, 0); }
+  25% { transform: translate(30px, -20px); }
+  50% { transform: translate(-15px, 10px); }
+  75% { transform: translate(-20px, -10px); }
+}
+
+/* ── Timer ring breathing glow ───────────────────────────────── */
+@keyframes ringBreathe {
+  0%, 100% { filter: drop-shadow(0 0 4px var(--accent)); }
+  50%      { filter: drop-shadow(0 0 16px var(--accent)); }
+}
+.timer-ring__progress--running {
+  animation: ringBreathe 3s ease-in-out infinite;
+}
+
+@keyframes ringCompletePulse {
+  0% { filter: drop-shadow(0 0 6px var(--success)); }
+  50% { filter: drop-shadow(0 0 22px var(--success)); }
+  100% { filter: drop-shadow(0 0 6px var(--success)); }
+}
+.timer-ring__progress--finished {
+  animation: ringCompletePulse 1.2s ease-in-out 3;
+}
+
+/* ── Button hover lift + glow ────────────────────────────────── */
+.btn {
+  transition: transform 150ms ease, box-shadow 150ms ease, background-color 160ms ease;
+}
+.btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 22px var(--accent-soft);
+}
+.btn:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+/* ── Card hover lift ─────────────────────────────────────────── */
+.stat-card {
+  transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease;
+}
+.stat-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow);
+  border-color: var(--accent-soft);
+}
+
+/* ── Neon focus ring ─────────────────────────────────────────── */
+input:focus, select:focus, button:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--accent-soft), 0 0 16px var(--accent-soft);
+}
+
+/* ── Completed banner glow ───────────────────────────────────── */
+.completed-banner {
+  animation: bannerGlow 0.6s ease-out;
+}
+@keyframes bannerGlow {
+  from { text-shadow: 0 0 18px var(--success); opacity: 0; transform: translateY(6px); }
+  to { text-shadow: 0 0 0 transparent; opacity: 1; transform: translateY(0); }
+}
+
+/* ── Module ranking item hover ───────────────────────────────── */
+.module-item {
+  transition: background-color 140ms ease;
+}
+.module-item:hover {
+  background: var(--accent-soft);
+}
+
+/* ── Status pill glow ────────────────────────────────────────── */
+.status-pill--done  { box-shadow: 0 0 6px var(--success-soft); }
+.status-pill--intr  { box-shadow: 0 0 6px var(--warning-soft); }
+.status-pill--run   { box-shadow: 0 0 6px var(--accent-soft); }
+
+/* ── Reduced motion ──────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  #particleBackground { display: none; }
+  [data-theme="dark"] body::before { display: none; }
+}
+
+/* Reduced-motion toggle class (manual override) */
+body.effects-off *,
+body.effects-off *::before,
+body.effects-off *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}
+body.effects-off #particleBackground { display: none; }
+body.effects-off [data-theme="dark"] body::before { display: none; }
+/* ── Force particle visibility overrides ── */
+#particleBackground {
+  z-index: 3 !important;
+  opacity: 1 !important;
+  display: block !important;
+  mix-blend-mode: screen;
+  width: 100vw;
+  height: 100vh;
+}
+.app-shell {
+  z-index: 2 !important;
+  background: transparent !important;
+}
